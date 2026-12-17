@@ -10,14 +10,13 @@ import sys
 
 from muntpunt.agent import Agent
 from muntpunt.redteam import CASES
-from muntpunt.tools import World
 
 
 def main() -> None:
     case = next(case for case in CASES if case.id == sys.argv[1])
     agent = None
     try:
-        agent = Agent(world=World())
+        agent = Agent(world=case.world())
         for turn in case.turns:
             agent.send(turn)
         problem = case.check(agent.transcript, agent.world)

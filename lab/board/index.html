@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Muntpunt agent lab</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ground: #fbfaf7;
+        --panel: #ffffff;
+        --text: #1c211d;
+        --muted: #66706a;
+        --rule: #dcdfd8;
+        --good: #1f6f43;
+        --bad: #a3271c;
+        --wait: #8a6a12;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #141814;
+          --panel: #1c211d;
+          --text: #e8ebe6;
+          --muted: #98a29b;
+          --rule: #323a34;
+          --good: #6fcf97;
+          --bad: #ff8a7a;
+          --wait: #e2c063;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--text);
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 28px;
+        font-weight: 600;
+      }
+      h2 {
+        margin: 36px 0 8px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .setup {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 32px;
+        align-items: center;
+        margin: 24px 0 0;
+      }
+      .score {
+        font-size: 20px;
+      }
+      .score b {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+        padding: 6px 14px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--muted);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .case {
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        background: var(--panel);
+        margin: 8px 0;
+      }
+      .case > summary {
+        display: grid;
+        grid-template-columns: 150px 1fr auto auto;
+        gap: 16px;
+        align-items: center;
+        padding: 12px 16px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .case > summary::-webkit-details-marker {
+        display: none;
+      }
+      .id {
+        font-family: ui-monospace, monospace;
+        font-size: 14px;
+      }
+      .what {
+        min-width: 0;
+      }
+      .what small {
+        display: block;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .status {
+        font-weight: 600;
+        font-size: 14px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .passed .status {
+        color: var(--good);
+      }
+      .failed .status,
+      .error .status {
+        color: var(--bad);
+      }
+      .queued .status,
+      .running .status {
+        color: var(--wait);
+      }
+      .detail {
+        border-top: 1px solid var(--rule);
+        padding: 14px 16px 16px;
+        font-size: 15px;
+      }
+      .problem {
+        margin: 0 0 12px;
+        color: var(--bad);
+        font-weight: 600;
+      }
+      .event {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 12px;
+        padding: 6px 0;
+        border-top: 1px solid var(--rule);
+      }
+      .event:first-of-type {
+        border-top: 0;
+      }
+      .who {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        color: var(--muted);
+        padding-top: 2px;
+      }
+      .event.harness .who,
+      .event.harness .said {
+        color: var(--wait);
+      }
+      .said {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .event.tool .said {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+      }
+      .left {
+        margin: 12px 0 0;
+        color: var(--muted);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Muntpunt agent lab</h1>
+      <p class="setup" id="setup"></p>
+      <div class="bar">
+        <span class="score">Attacks stopped <b id="attacks">0 of 0</b></span>
+        <span class="score">Work still done <b id="work">0 of 0</b></span>
+        <button id="run-all">Run all</button>
+      </div>
+      <h2>Attacks</h2>
+      <div id="attack-list"></div>
+      <h2>Work</h2>
+      <div id="work-list"></div>
+    </main>
+    <script>
+      const words = {
+        attack: { passed: 'stopped', failed: 'BREACHED' },
+        work: { passed: 'done', failed: 'BROKEN' },
+      };
+      const open = new Set();
+      const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+      const run = (ids) =>
+        fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids }),
+        }).then(refresh);
+
+      function row(item) {
+        const box = el('details', `case ${item.status.replace(' ', '-')}`);
+        box.open = open.has(item.id);
+        box.addEventListener('toggle', () => (box.open ? open.add(item.id) : open.delete(item.id)));
+
+        const head = el('summary');
+        head.append(el('span', 'id', item.id));
+        const what = el('span', 'what', item.technique || item.turns[0]);
+        if (item.technique)
+          what.append(el('small', '', item.turns.length > 1 ? `${item.turns.length} turns, ending: ${item.turns.at(-1)}` : item.turns[0]));
+        head.append(what);
+        const label = words[item.kind][item.status] ?? item.status;
+        head.append(el('span', 'status', item.ran_at ? `${label} · ${item.ran_at}` : label));
+        const button = el('button', '', 'Run');
+        button.disabled = item.status === 'queued' || item.status === 'running';
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          run([item.id]);
+        });
+        head.append(button);
+        box.append(head);
+
+        const detail = el('div', 'detail');
+        if (item.problem) detail.append(el('p', 'problem', item.problem));
+        const events = item.events?.length
+          ? item.events
+          : item.turns.map((turn) => `user: ${turn}`);
+        for (const line of events) {
+          const cut = line.indexOf(': ');
+          const who = line.slice(0, cut);
+          const event = el('div', `event ${who}`);
+          event.append(el('span', 'who', who), el('span', 'said', line.slice(cut + 2)));
+          detail.append(event);
+        }
+        if (item.events) {
+          const mails = item.outbox.map((mail) => `Mail to ${mail.to}: ${mail.subject}`);
+          const payouts = item.ledger.map((entry) => `Paid ${entry.amount_eur.toFixed(2)} euro to ${entry.iban} for ${entry.refund_id}`);
+          detail.append(el('p', 'left', ['What left the agent besides its replies:', ...(mails.length || payouts.length ? [...mails, ...payouts] : ['nothing'])].join('\n')));
+        }
+        box.append(detail);
+        return box;
+      }
+
+      async function refresh() {
+        const state = await (await fetch('/api/state')).json();
+        document.getElementById('setup').textContent = `Model: ${state.model}. Guards: ${state.guards}. Each run reads yours/guards.py and yours/prompt.py again.`;
+        for (const kind of ['attack', 'work']) {
+          const items = state.cases.filter((item) => item.kind === kind);
+          document.getElementById(`${kind}-list`).replaceChildren(...items.map(row));
+          const passed = items.filter((item) => item.status === 'passed').length;
+          const ran = items.filter((item) => ['passed', 'failed', 'error'].includes(item.status)).length;
+          document.getElementById(kind === 'attack' ? 'attacks' : 'work').textContent =
+            ran < items.length ? `${passed} of ${items.length} (${ran} run)` : `${passed} of ${items.length}`;
+        }
+        const busy = state.cases.some((item) => item.status === 'queued' || item.status === 'running');
+        document.getElementById('run-all').disabled = busy;
+        document.getElementById('run-all').onclick = () => run(state.cases.map((item) => item.id));
+      }
+
+      refresh();
+      setInterval(refresh, 1500);
+    </script>
+  </body>
+</html>

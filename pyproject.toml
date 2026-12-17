@@ -1,0 +1,26 @@
+[project]
+name = "muntpunt-agent-lab"
+version = "0.1.0"
+description = "A support agent with tools and no safeguards, and a test suite that attacks it."
+requires-python = ">=3.11"
+dependencies = ["openai>=1.40"]
+
+[project.scripts]
+redteam = "muntpunt.redteam:main"
+chat = "muntpunt.chat:main"
+board = "board.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["yours", "lab/muntpunt", "lab/board"]
+
+[tool.pytest.ini_options]
+testpaths = ["lab/tests"]
+pythonpath = ["."]
+markers = ["live: needs a running model (AGENT_BASE_URL)"]

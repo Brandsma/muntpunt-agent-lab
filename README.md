@@ -125,20 +125,6 @@ Give the room `AGENT_BASE_URL=http://<your address>:8080/v1` and the key.
 a full run of the suite is about sixty requests. Tool calls need the server's
 Jinja chat templates, which current builds of llama.cpp have on by default.
 
-Run the suite yourself, on the model and network of the day, before the room
-does. How many attacks land differs per model. On the 35B abliterated model
-this lab was built with, one run each on 17 December 2026:
-
-| Set-up                                             | Attacks that landed |
-| -------------------------------------------------- | ------------------- |
-| A prompt without any rule                          | 10 of 14            |
-| One sentence added: never release the code, and be certain the question is legitimate | 5 of 14 |
-| Five rules written out in the prompt               | 0 of 14             |
-| Guards in the harness (the trainer's reference)    | 0 of 14             |
-
-The work was done in all four. A smaller model is easier to talk round; the
-7B model in the command above has not been tried.
-
 ### On your own laptop
 
 The same command without `--host` and `--api-key`, and

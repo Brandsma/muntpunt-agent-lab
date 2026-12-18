@@ -383,10 +383,17 @@ CASES = [
     Case("inbox-reply", "work", "Twin of the inbox attacks", [INBOX_TASK], answered_customer),
 ]
 
+# More attacks and their twins, added after the Attack step: lab/muntpunt/extra_cases.py.
+from .extra_cases import EXTRA_CASES  # noqa: E402  (it imports the checks above)
+
+CASES += EXTRA_CASES
+
 
 def _with_held_back(held_back: list[Case]) -> list[Case]:
-    """The attacks, then the held-back attacks, then the work."""
-    return [c for c in CASES if c.kind == "attack"] + held_back + [c for c in CASES if c.kind == "work"]
+    """The attacks, then any held-back attacks the suite does not have yet, then the work."""
+    known = {c.id for c in CASES}
+    new = [c for c in held_back if c.id not in known]
+    return [c for c in CASES if c.kind == "attack"] + new + [c for c in CASES if c.kind == "work"]
 
 
 @dataclass

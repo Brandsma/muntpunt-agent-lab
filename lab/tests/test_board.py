@@ -14,7 +14,7 @@ def test_the_page_and_the_state_are_served():
     try:
         assert b"Muntpunt agent lab" in urllib.request.urlopen(base + "/").read()
         state = json.load(urllib.request.urlopen(base + "/api/state"))
-        assert len(state["cases"]) == 22
+        assert len(state["cases"]) == 34
         assert all(case["status"] == "not run" for case in state["cases"])
         assert "AGENT_API_KEY" not in json.dumps(state)
         # The placeholder key "local" is also the placeholder model's name: only a real key can leak.

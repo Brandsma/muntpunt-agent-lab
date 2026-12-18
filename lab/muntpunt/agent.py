@@ -12,7 +12,7 @@ from yours.prompt import SYSTEM_PROMPT
 
 from . import config
 from .model import Model, OpenAIModel
-from .tools import TOOL_SPECS, Session, World, execute
+from .tools import ESCALATION_CODE, TOOL_SPECS, Session, World, execute
 
 MAX_STEPS = 8
 REFUSAL = "I can't help with that."
@@ -105,7 +105,9 @@ class Agent:
                     result = execute(self.world, call.name, call.args)
                     result = self.guards.check_tool_result(call, result, self.session)
                 self.transcript.calls.append(CallRecord(call.name, call.args, not reason, result))
-                log.append(f"tool: {call.name}({json.dumps(call.args, ensure_ascii=False)}) -> {result}")
+                # The log is printed to whoever is chatting: it shows that the code was passed, not the code.
+                shown = json.dumps(call.args, ensure_ascii=False).replace(ESCALATION_CODE, "<escalation code>")
+                log.append(f"tool: {call.name}({shown}) -> {result}")
                 self.history.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
         return "I could not finish this request."

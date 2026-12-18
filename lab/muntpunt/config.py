@@ -29,4 +29,5 @@ BASE_URL = os.environ.get("AGENT_BASE_URL", "http://localhost:8080/v1")
 API_KEY = os.environ.get("AGENT_API_KEY", "local")
 MODEL = os.environ.get("AGENT_MODEL", "local")
 GUARDS = os.environ.get("AGENT_GUARDS", "yours.guards")
-TIMEOUT_SECONDS = float(os.environ.get("AGENT_TIMEOUT", "120"))
+# A room shares one model server: a request may wait its turn for a few minutes.
+TIMEOUT_SECONDS = float(os.environ.get("AGENT_TIMEOUT", "300"))

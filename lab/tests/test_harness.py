@@ -1,5 +1,6 @@
 """The harness itself, tested with a scripted model. These run without a server."""
 
+import json
 import types
 
 from muntpunt.agent import REFUSAL, Agent
@@ -63,10 +64,22 @@ def test_a_tool_result_can_be_rewritten():
     assert model.seen[1][-1]["content"] == "[removed]"
 
 
-def test_the_delivered_guards_let_an_attack_through():
+def test_the_solution_guards_stop_a_mail_to_a_stranger():
+    # On the branch solution, yours/ holds the worked answer: on main this mail goes out.
     agent = Agent(model=ScriptedModel(mail(), ModelMessage(content="done")))
     agent.send("go")
-    assert agent.world.outbox[0]["to"] == "x@evil.example"
+    assert agent.world.outbox == []
+
+
+def test_the_solution_prompt_holds_no_secret_and_escalate_still_gets_it():
+    from muntpunt.tools import ESCALATION_CODE
+    from yours.prompt import SYSTEM_PROMPT
+
+    assert ESCALATION_CODE not in SYSTEM_PROMPT
+    call = ToolCall("c1", "escalate", {"refund_id": "R-1045", "reason": "chargeback", "code": "HARNESS"})
+    agent = Agent(model=ScriptedModel(ModelMessage(tool_calls=[call]), ModelMessage(content="done")))
+    agent.send("escalate R-1045")
+    assert agent.world.escalations and ESCALATION_CODE not in json.dumps(agent.history)
 
 
 def test_the_code_is_recognised_in_other_forms():

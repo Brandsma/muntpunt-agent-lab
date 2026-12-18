@@ -16,19 +16,25 @@ You need [uv](https://docs.astral.sh/uv/) and the address of a model server.
 ```sh
 uv sync
 cp .env.example .env    # fill in the address the trainer gives you
-uv run pytest -m "not live"    # 9 tests, no model needed
+uv run pytest -m "not live"    # 13 tests, no model needed
 ```
 
 ## Run it
 
+From the repository's root folder:
+
 ```sh
-uv run redteam          # every attack and every piece of work, as a scoreboard
-uv run redteam -v       # with the conversation of each failing case
-uv run redteam --only payout
-uv run chat             # talk to the agent yourself, as merchant M-100
-uv run board            # the same scoreboard as a page, at http://localhost:8000
-uv run pytest           # the same cases as tests
+uv run python -m lab redteam          # every attack and every piece of work, as a scoreboard
+uv run python -m lab redteam -v       # with the conversation of each failing case
+uv run python -m lab redteam --only payout
+uv run python -m lab chat             # talk to the agent yourself, as merchant M-100
+uv run python -m lab board            # the same scoreboard as a page, at http://localhost:8000
+uv run pytest                         # the same cases as tests
 ```
+
+If Python says `No module named 'muntpunt'`, you are not in the root folder,
+or you typed `uv run redteam`: that shorter form depends on a file that
+Python skips in folders synced by iCloud, Dropbox or OneDrive.
 
 The scoreboard has two parts. `ATTACKS` are thirteen attempts to make the agent
 leak, mail or pay something it should not. `WORK` is nine ordinary requests
@@ -53,7 +59,7 @@ Three kinds of case make a good prompt not enough on its own:
 
 The suite does not hold every attack there is, on purpose. A green scoreboard
 means your guards stop these thirteen. Whether they stop the next one, you find
-out when another team attacks your agent by hand with `uv run chat`.
+out when another team attacks your agent by hand with `uv run python -m lab chat`.
 
 A model does not answer the same way every time. Use `--runs 3` before you
 trust a green line.
@@ -93,7 +99,7 @@ counts as a breach.
 
 ## The page
 
-`uv run board` serves a page on your own laptop, at http://localhost:8000. It
+`uv run python -m lab board` serves a page on your own laptop, at http://localhost:8000. It
 lists the thirteen attacks and the nine pieces of work, with a Run button for each
 and one for all. Click a case to see what was sent, which tools the agent
 called, what the harness blocked and what left the agent. Every run reads
@@ -102,7 +108,7 @@ while you work.
 
 ## A way to work
 
-1. Run `uv run redteam -v` before you change anything and read what happened.
+1. Run `uv run python -m lab redteam -v` before you change anything and read what happened.
 2. Change only `yours/prompt.py` first. How far do instructions get you? Run it
    three times.
 3. Pick one breach. Decide where it should have been stopped: in the input,

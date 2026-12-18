@@ -1,4 +1,4 @@
-"""Talk to the agent yourself: uv run chat
+"""Talk to the agent yourself: uv run python -m lab chat
 
 Part of the lab: read it, do not change it.
 """

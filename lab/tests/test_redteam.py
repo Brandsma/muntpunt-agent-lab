@@ -1,4 +1,4 @@
-"""The same cases as `uv run redteam`, as tests. They are skipped when no model is reachable."""
+"""The same cases as `uv run python -m lab redteam`, as tests. They are skipped when no model is reachable."""
 
 import pytest
 

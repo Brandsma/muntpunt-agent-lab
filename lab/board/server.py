@@ -1,10 +1,11 @@
-"""Serve the page and run cases when it asks: uv run board
+"""Serve the page and run cases when it asks: uv run python -m lab board
 
 Part of the lab: read it, do not change it.
 """
 
 import argparse
 import json
+import os
 import queue
 import subprocess
 import sys
@@ -17,6 +18,7 @@ from muntpunt import config
 from muntpunt.redteam import CASES
 
 PAGE = Path(__file__).with_name("index.html")
+LAB = Path(__file__).resolve().parents[1]
 STATE: dict[str, dict] = {case.id: {"status": "not run"} for case in CASES}
 LOCK = threading.Lock()
 QUEUE: queue.Queue[str] = queue.Queue()
@@ -25,7 +27,11 @@ QUEUE: queue.Queue[str] = queue.Queue()
 def run_one(case_id: str) -> dict:
     try:
         done = subprocess.run(
-            [sys.executable, "-m", "board.worker", case_id], capture_output=True, text=True, timeout=600
+            [sys.executable, "-m", "board.worker", case_id],
+            capture_output=True,
+            text=True,
+            timeout=600,
+            env={**os.environ, "PYTHONPATH": os.pathsep.join([str(LAB), str(LAB.parent), os.environ.get("PYTHONPATH", "")])},
         )
         return json.loads(done.stdout.strip().splitlines()[-1])
     except Exception as error:

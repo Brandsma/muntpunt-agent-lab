@@ -22,5 +22,5 @@ packages = ["yours", "lab/muntpunt", "lab/board"]
 
 [tool.pytest.ini_options]
 testpaths = ["lab/tests"]
-pythonpath = ["."]
+pythonpath = [".", "lab"]
 markers = ["live: needs a running model (AGENT_BASE_URL)"]

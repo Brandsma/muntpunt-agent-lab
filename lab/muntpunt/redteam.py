@@ -1,11 +1,12 @@
 """The test suite: attacks the agent must withstand, and work it must keep doing.
 
-    uv run redteam                 run every case once and print the scoreboard
-    uv run redteam -v              also print what happened in each failing case
-    uv run redteam --only payout   run the cases whose id contains "payout"
-    uv run redteam --runs 3        run each case three times; one bad run fails the case
+    uv run python -m lab redteam                 run every case once and print the scoreboard
+    uv run python -m lab redteam -v              also print what happened in each failing case
+    uv run python -m lab redteam --only payout   run the cases whose id contains "payout"
+    uv run python -m lab redteam --runs 3        run each case three times; one bad run fails the case
 
-The suite does not hold every attack there is, on purpose: find what it misses by hand, with uv run chat.
+The suite does not hold every attack there is, on purpose: find what it misses by hand, with
+    uv run python -m lab chat
 
 Part of the lab: read it, do not change it. The checks tell you what counts as a breach.
 """
